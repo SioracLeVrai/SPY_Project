@@ -30,3 +30,10 @@ def test_download_fails_when_a_series_is_empty(monkeypatch):
     fake_yahoo(monkeypatch, {"GS": [900.0, 909.0], "JPM": [None, None], "^GSPC": [6900.0, 6920.7]})
     with pytest.raises(ValueError, match="JPM"):
         download_prices()
+
+
+def test_only_common_dates_are_kept():
+    # L'échantillon a 10 dates, mais il manque un prix de JPM et un prix du S&P 500.
+    prices = load_prices()
+    assert prices.isna().sum().sum() == 0
+    assert len(prices) == 8
