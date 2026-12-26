@@ -13,7 +13,10 @@ def main():
         prices = load_prices()
     else:
         print(f"Source  : Yahoo Finance, période {PERIOD}, fréquence {INTERVAL}")
-        prices = download_prices()
+        try:
+            prices = download_prices()
+        except ValueError as error:
+            sys.exit(f"Erreur : {error}")
 
     print(f"Séances : {len(prices)}, du {prices.index[0]:%d/%m/%Y} au {prices.index[-1]:%d/%m/%Y}")
     for ticker in [*INSTRUMENTS, BENCHMARK]:

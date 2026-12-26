@@ -20,6 +20,11 @@ def download_prices(period=PERIOD, interval=INTERVAL):
     )
     prices = pd.DataFrame({name: raw["Close"][symbol] for name, symbol in YAHOO_SYMBOLS.items()})
     prices.index.name = "date"
+
+    # Yahoo ne lève pas d'erreur si un symbole ou le réseau échoue : la colonne est juste vide.
+    empty = [name for name in prices.columns if prices[name].isna().all()]
+    if empty:
+        raise ValueError(f"Yahoo Finance n'a renvoyé aucun prix pour : {', '.join(empty)}")
     return prices
 
 
