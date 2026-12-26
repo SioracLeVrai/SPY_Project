@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from src.data import prices as prices_module
 from src.data.prices import download_prices, load_prices
@@ -22,3 +23,10 @@ def test_download_uses_project_names(monkeypatch):
 
 def test_sample_contains_the_three_series():
     assert list(load_prices().columns) == ["GS", "JPM", "SP500"]
+
+
+def test_download_fails_when_a_series_is_empty(monkeypatch):
+    # Yahoo ne lève pas d'erreur pour un symbole introuvable : il renvoie une colonne vide.
+    fake_yahoo(monkeypatch, {"GS": [900.0, 909.0], "JPM": [None, None], "^GSPC": [6900.0, 6920.7]})
+    with pytest.raises(ValueError, match="JPM"):
+        download_prices()
