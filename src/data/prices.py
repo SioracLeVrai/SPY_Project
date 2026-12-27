@@ -19,9 +19,11 @@ def download_prices(period=PERIOD, interval=INTERVAL):
             auto_adjust=True,
             progress=False,
         )
+        prices = pd.DataFrame(
+            {name: raw["Close"][symbol] for name, symbol in YAHOO_SYMBOLS.items()}
+        )
     except Exception as error:
         raise ValueError("Yahoo Finance est indisponible") from error
-    prices = pd.DataFrame({name: raw["Close"][symbol] for name, symbol in YAHOO_SYMBOLS.items()})
     prices.index.name = "date"
 
     # Yahoo ne lève pas d'erreur si un symbole ou le réseau échoue : la colonne est juste vide.

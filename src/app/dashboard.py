@@ -174,14 +174,15 @@ def create_app(prices, source, error=None):
 
 
 def main():
-    if "--sample" in sys.argv:
-        app = create_app(load_prices(), "échantillon local, prix FICTIFS")
+    sample = "--sample" in sys.argv
+    if sample:
+        source = "échantillon local, prix FICTIFS"
     else:
         source = "Yahoo Finance, clôtures ajustées"
-        try:
-            app = create_app(download_prices(), source)
-        except ValueError as error:
-            app = create_app(None, source, str(error))
+    try:
+        app = create_app(load_prices() if sample else download_prices(), source)
+    except ValueError as error:
+        app = create_app(None, source, str(error))
     app.run()
 
 

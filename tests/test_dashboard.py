@@ -56,12 +56,15 @@ def test_period_changes_the_figures():
     assert "+200,00 %" in str(build_content(prices, "test", 12))
     short = build_content(prices, "test", 3)
     assert "+50,00 %" in str(short)
-    assert short[2].figure.data[0].y[0] == 100
+    # Le graphique garde seulement les 2 dates de la période
+    assert list(short[2].figure.data[0].y) == pytest.approx([100.0, 150.0])
 
 
 def test_empty_prices_show_a_message():
     app = create_app(PRICES.iloc[:0], "source de test")
     assert "Données indisponibles" in str(app.layout)
+    assert "Graph(" not in str(app.layout)
+    assert "Table(" not in str(app.layout)
 
 
 def test_download_error_is_shown_in_the_page():
