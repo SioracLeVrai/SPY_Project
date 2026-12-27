@@ -11,13 +11,16 @@ SAMPLE_PATH = "data/sample/prices.csv"
 
 def download_prices(period=PERIOD, interval=INTERVAL):
     """Télécharge les clôtures ajustées des dividendes et des splits."""
-    raw = yf.download(
-        list(YAHOO_SYMBOLS.values()),
-        period=period,
-        interval=interval,
-        auto_adjust=True,
-        progress=False,
-    )
+    try:
+        raw = yf.download(
+            list(YAHOO_SYMBOLS.values()),
+            period=period,
+            interval=interval,
+            auto_adjust=True,
+            progress=False,
+        )
+    except Exception as error:
+        raise ValueError("Yahoo Finance est indisponible") from error
     prices = pd.DataFrame({name: raw["Close"][symbol] for name, symbol in YAHOO_SYMBOLS.items()})
     prices.index.name = "date"
 
@@ -31,3 +34,11 @@ def download_prices(period=PERIOD, interval=INTERVAL):
 def load_prices(path=SAMPLE_PATH):
     """Lit des prix dans un fichier CSV local."""
     return pd.read_csv(path, index_col="date", parse_dates=True).dropna()
+
+
+def keep_last_months(prices, months):
+    """Garde seulement les derniers mois du tableau de prix."""
+    if prices.empty:
+        return prices
+    start = prices.index[-1] - pd.DateOffset(months=months)
+    return prices[prices.index >= start]

@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.app.dashboard import build_figure, build_table, create_app
+from src.app.dashboard import build_content, build_figure, build_table, create_app
 
 # Performances à la main : GS +21 %, JPM -10 %, S&P 500 +10 %
 PRICES = pd.DataFrame(
@@ -47,6 +47,24 @@ def test_page_shows_data_information(text):
     assert text in str(app.layout)
 
 
-def test_empty_prices_raise_a_clear_error():
-    with pytest.raises(ValueError, match="Aucune date commune"):
-        create_app(PRICES.iloc[:0], "source de test")
+def test_period_changes_the_figures():
+    # Sur 1 an : 100 -> 300, soit +200 %. Sur 3 mois : 200 -> 300, soit +50 %.
+    prices = pd.DataFrame(
+        {"GS": [100.0, 200.0, 300.0], "JPM": [100.0] * 3, "SP500": [100.0] * 3},
+        index=pd.to_datetime(["2026-01-05", "2026-10-01", "2026-12-01"]),
+    )
+    assert "+200,00 %" in str(build_content(prices, "test", 12))
+    short = build_content(prices, "test", 3)
+    assert "+50,00 %" in str(short)
+    assert short[2].figure.data[0].y[0] == 100
+
+
+def test_empty_prices_show_a_message():
+    app = create_app(PRICES.iloc[:0], "source de test")
+    assert "Données indisponibles" in str(app.layout)
+
+
+def test_download_error_is_shown_in_the_page():
+    app = create_app(None, "source de test", "Yahoo Finance est indisponible")
+    assert "Yahoo Finance est indisponible" in str(app.layout)
+    assert "Graph(" not in str(app.layout)
