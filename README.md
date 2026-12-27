@@ -18,6 +18,15 @@ source .venv/bin/activate        # Windows PowerShell : .venv\Scripts\Activate.p
 pip install -r requirements.txt
 ```
 
+## Lancer le dashboard
+
+```bash
+python -m src.app.dashboard            # prix réels de Yahoo Finance, sur un an
+python -m src.app.dashboard --sample   # prix fictifs, sans internet
+```
+
+Ouvrir ensuite http://127.0.0.1:8050 dans un navigateur. `Ctrl+C` arrête le programme.
+
 ## Organisation du code
 
 | Dossier | Rôle |

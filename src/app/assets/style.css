@@ -1,0 +1,182 @@
+/* Style du dashboard. Dash charge automatiquement les fichiers du dossier assets. */
+
+/* Polices fournies avec le projet : même rendu sur tous les ordinateurs */
+@font-face {
+  font-family: "Ubuntu";
+  font-weight: 400;
+  src: url("fonts/Ubuntu-R.ttf");
+}
+
+@font-face {
+  font-family: "Ubuntu";
+  font-weight: 700;
+  src: url("fonts/Ubuntu-B.ttf");
+}
+
+/* Utilisée seulement pour le logo */
+@font-face {
+  font-family: "Libre Bodoni";
+  font-weight: 400 700;
+  src: url("fonts/LibreBodoni.ttf");
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: #1a1f1c;
+  font-family: "Ubuntu", sans-serif;
+  font-size: 17px;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100vh;
+}
+
+/* Bandeau sur toute la largeur : logo au milieu, sous-titre à droite */
+main header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 6px 24px;
+  padding: 16px 28px;
+  background: #0b3d2c;
+  color: #ffffff;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  grid-column: 2;
+  font-family: "Libre Bodoni", serif;
+  font-size: 42px;
+  letter-spacing: -0.5px;
+  line-height: 1;
+  /* Cette police est dessinée un peu haut : on la recentre dans le bandeau */
+  padding-top: 6px;
+}
+
+main header p {
+  text-align: right;
+}
+
+/* Tableau des cours : les nombres sont alignés à droite pour se comparer */
+table {
+  width: calc(100% - 56px);
+  margin: 14px 28px 26px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+th,
+td {
+  padding: 10px 0;
+  border-bottom: 1px solid #d5dad7;
+  text-align: right;
+  white-space: nowrap;
+}
+
+thead th {
+  border-bottom: 2px solid #1a1f1c;
+  color: #4b5550;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+th:first-child {
+  text-align: left;
+}
+
+tbody th,
+.performance {
+  font-weight: 700;
+}
+
+/* Trait identique à la courbe : même couleur, plein ou pointillé */
+.line-sample {
+  display: inline-block;
+  width: 26px;
+  margin-right: 12px;
+  border-top-width: 4px;
+  vertical-align: middle;
+}
+
+h2 {
+  padding: 0 28px;
+  font-size: 20px;
+}
+
+/* Le graphique occupe toute la largeur et la hauteur qui reste à l'écran */
+.chart {
+  flex: 1 0 400px;
+  margin: 0 28px;
+}
+
+main footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 32px;
+  margin: 12px 28px 0;
+  padding: 14px 0 18px;
+  border-top: 1px solid #d5dad7;
+  color: #000000;
+}
+
+/* Sur téléphone, on garde seulement la performance et l'écart */
+@media (max-width: 700px) {
+  .price {
+    display: none;
+  }
+
+  body {
+    font-size: 14px;
+  }
+
+  table {
+    width: calc(100% - 32px);
+    margin: 14px 16px 26px;
+    table-layout: auto;
+  }
+
+  td,
+  th + th {
+    padding-left: 12px;
+  }
+
+  .line-sample {
+    width: 16px;
+    margin-right: 8px;
+  }
+
+  h2 {
+    padding: 0 16px;
+  }
+
+  .chart,
+  main footer {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  main header {
+    display: block;
+    padding: 16px;
+    text-align: center;
+  }
+
+  main header p {
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  thead th {
+    font-size: 13px;
+  }
+}
