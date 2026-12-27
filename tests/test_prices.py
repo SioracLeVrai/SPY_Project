@@ -53,3 +53,9 @@ def test_keep_last_months():
     prices = pd.DataFrame({"GS": [1.0, 2.0, 3.0]}, index=dates)
     assert keep_last_months(prices, 6)["GS"].tolist() == [2.0, 3.0]
     assert len(keep_last_months(prices, 12)) == 3
+
+
+def test_empty_yahoo_answer_becomes_a_clear_message(monkeypatch):
+    monkeypatch.setattr(prices_module.yf, "download", lambda *args, **kwargs: pd.DataFrame())
+    with pytest.raises(ValueError, match="indisponible"):
+        download_prices()
