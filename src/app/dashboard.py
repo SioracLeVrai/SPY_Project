@@ -7,7 +7,7 @@ Le style de la page est dans assets/style.css.
 import sys
 
 import plotly.graph_objects as go
-from dash import Dash, dcc, html
+from dash import Dash, Input, Output, dcc, html
 
 from src.analytics.performance import (
     calculate_base_100,
@@ -15,7 +15,7 @@ from src.analytics.performance import (
     calculate_relative_performance,
 )
 from src.config import BENCHMARK, INSTRUMENTS, NAMES
-from src.data.prices import download_prices, load_prices
+from src.data.prices import download_prices, keep_last_months, load_prices
 
 SERIES = [*INSTRUMENTS, BENCHMARK]
 
@@ -25,6 +25,9 @@ DASHES = {"GS": "solid", "JPM": "solid", "SP500": "dot"}
 # Le même style de trait, avec les noms utilisés par le CSS
 BORDERS = {"GS": "solid", "JPM": "solid", "SP500": "dotted"}
 UNITS = {"GS": "$", "JPM": "$", "SP500": "points"}
+
+# Nombre de mois -> texte affiché
+PERIODS = {3: "3 mois", 6: "6 mois", 12: "1 an"}
 
 
 def format_number(value):
@@ -102,10 +105,40 @@ def build_table(prices):
     return html.Table([html.Thead(header), html.Tbody(rows)])
 
 
-def build_layout(prices, source):
-    """Page complète : titre, tableau des cours, graphique et informations sur les données."""
-    table = build_table(prices)
+def build_error(message):
+    """Message affiché à la place du tableau et du graphique."""
+    return html.P(f"Données indisponibles : {message}", className="error", role="alert")
+
+
+def build_content(prices, source, months):
+    """Tableau, graphique et informations pour la période choisie."""
+    prices = keep_last_months(prices, months)
+    try:
+        table = build_table(prices)
+    except ValueError as error:
+        return build_error(error)
     period = f"Du {prices.index[0]:%d/%m/%Y} au {prices.index[-1]:%d/%m/%Y}"
+    return [
+        table,
+        html.H2("Évolution comparée, base 100 à la première date"),
+        dcc.Graph(
+            figure=build_figure(prices),
+            className="chart",
+            responsive=True,
+            config={"displayModeBar": False},
+        ),
+        html.Footer(
+            [
+                html.Span(f"{period}, {len(prices)} séances"),
+                html.Span("Fréquence quotidienne"),
+                html.Span(f"Source : {source}"),
+            ]
+        ),
+    ]
+
+
+def build_layout(content):
+    """Page complète : titre, choix de la période et contenu."""
     return html.Main(
         [
             html.Header(
@@ -114,43 +147,42 @@ def build_layout(prices, source):
                     html.P("Goldman Sachs et JPMorgan Chase face au S&P 500"),
                 ]
             ),
-            table,
-            html.H2("Évolution comparée, base 100 à la première date"),
-            dcc.Graph(
-                figure=build_figure(prices),
-                className="chart",
-                responsive=True,
-                config={"displayModeBar": False},
+            dcc.RadioItems(
+                id="period",
+                options=[{"label": text, "value": months} for months, text in PERIODS.items()],
+                value=12,
+                inline=True,
+                className="period",
             ),
-            html.Footer(
-                [
-                    html.Span(f"{period}, {len(prices)} séances"),
-                    html.Span("Fréquence quotidienne"),
-                    html.Span(f"Source : {source}"),
-                ]
-            ),
+            html.Div(content, id="content"),
         ]
     )
 
 
-def create_app(prices, source):
-    """Crée l'application Dash à partir d'un tableau de prix déjà chargé."""
+def create_app(prices, source, error=None):
+    """Crée l'application Dash. Si error est donné, la page affiche ce message."""
     app = Dash(__name__, title="MarketPulse")
-    app.layout = build_layout(prices, source)
+
+    def show_period(months):
+        if error:
+            return build_error(error)
+        return build_content(prices, source, months)
+
+    app.layout = build_layout(show_period(12))
+    app.callback(Output("content", "children"), Input("period", "value"))(show_period)
     return app
 
 
 def main():
+    sample = "--sample" in sys.argv
+    if sample:
+        source = "échantillon local, prix FICTIFS"
+    else:
+        source = "Yahoo Finance, clôtures ajustées"
     try:
-        if "--sample" in sys.argv:
-            source = "échantillon local, prix FICTIFS"
-            prices = load_prices()
-        else:
-            source = "Yahoo Finance, clôtures ajustées"
-            prices = download_prices()
-        app = create_app(prices, source)
+        app = create_app(load_prices() if sample else download_prices(), source)
     except ValueError as error:
-        sys.exit(f"Erreur : {error}")
+        app = create_app(None, source, str(error))
     app.run()
 
 
