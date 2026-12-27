@@ -20,7 +20,7 @@ from src.data.prices import download_prices, keep_last_months, load_prices
 SERIES = [*INSTRUMENTS, BENCHMARK]
 
 # L'indice est gris et en pointillés : c'est la référence, pas un placement comparé.
-COLORS = {"GS": "#1f5fa8", "JPM": "#d07a00", "SP500": "#666666"}
+COLORS = {"GS": "#00704a", "JPM": "#d07a00", "SP500": "#5f6864"}
 DASHES = {"GS": "solid", "JPM": "solid", "SP500": "dot"}
 # Le même style de trait, avec les noms utilisés par le CSS
 BORDERS = {"GS": "solid", "JPM": "solid", "SP500": "dotted"}
@@ -56,18 +56,17 @@ def build_figure(prices):
             )
         )
     # Repère du point de départ commun aux trois courbes
-    figure.add_hline(y=100, line_color="#999999", line_width=1, layer="below")
+    figure.add_hline(y=100, line_color="#8d9691", line_width=1, layer="below")
     figure.update_layout(
         template="plotly_white",
         hovermode="x unified",
         separators=", ",
-        font={"family": "Ubuntu, sans-serif", "color": "#666666", "size": 13},
-        # Pas de légende : le tableau montre déjà le trait de chaque courbe
-        showlegend=False,
-        margin={"l": 40, "r": 10, "t": 16, "b": 28},
+        font={"family": "Ubuntu, sans-serif", "color": "#4b5550", "size": 14},
+        legend={"orientation": "h", "y": 1.03, "yanchor": "bottom", "x": 0},
+        margin={"l": 4, "r": 60, "t": 40, "b": 28},
     )
     figure.update_xaxes(showgrid=False, tickformat="%d/%m/%y", hoverformat="%d/%m/%Y", nticks=8)
-    figure.update_yaxes(gridcolor="#eeeeee", nticks=8)
+    figure.update_yaxes(side="right", gridcolor="#e6e9e7", title="Valeur (base 100)", nticks=8)
     return figure
 
 
