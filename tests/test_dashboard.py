@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.app.dashboard import build_figure, create_app
+from src.app.dashboard import build_figure, build_table, create_app
 
 # Performances à la main : GS +21 %, JPM -10 %, S&P 500 +10 %
 PRICES = pd.DataFrame(
@@ -21,22 +21,28 @@ def test_figure_shows_three_curves_starting_at_100():
     assert [curve.y[-1] for curve in figure.data] == pytest.approx([121.0, 90.0, 110.0])
 
 
+def test_table_shows_the_right_figures_for_each_series():
+    _, body = build_table(PRICES).children
+    # Première cellule : le trait de couleur puis le nom. Autres cellules : du texte.
+    rows = {
+        row.children[0].children[1]: [c.children for c in row.children[1:]] for row in body.children
+    }
+    assert rows == {
+        "Goldman Sachs": ["100,00 $", "121,00 $", "+21,00 %", "+11,00 points"],
+        "JPMorgan Chase": ["200,00 $", "180,00 $", "−10,00 %", "−20,00 points"],
+        "S&P 500": ["1 000,00 points", "1 100,00 points", "+10,00 %", "référence"],
+    }
+
+
 @pytest.mark.parametrize(
     "text",
     [
-        "+21,00 %",
-        "−10,00 %",
-        "+10,00 %",
-        "+11,00 points",
-        "−20,00 points",
-        "121,00 $",
-        "1 000,00 points",
         "Du 05/01/2026 au 07/01/2026, 3 séances",
         "Fréquence quotidienne",
         "Source : source de test",
     ],
 )
-def test_page_shows_key_information(text):
+def test_page_shows_data_information(text):
     app = create_app(PRICES, "source de test")
     assert text in str(app.layout)
 
