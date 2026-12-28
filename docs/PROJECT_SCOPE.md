@@ -1,18 +1,18 @@
 # Cadrage du projet
 
-Statut : **à faire valider par l'intervenant** (choix de l'indice et des deux instruments).
-
 ## Équipe
 
 | Membre | GitHub | Rôle principal |
 |---|---|---|
-| Membre A | @Alex-dmns | Structure et données |
-| Membre B | à compléter | Calculs financiers |
-| Membre C | à compléter | Dashboard |
-| Membre D | à compléter | Interactions et messages d'erreur |
+| Alexandre Damianos | Alex-dmns | Structure et données |
+| Maximilien Bernard | SioracLeVrai | Calculs financiers |
+| Julie Yerolymos | julyyero | Dashboard |
+| Hadrien Bertin | Hadrien-B17 | Interactions et messages d'erreur ||
 
-- Référent de l'équipe : à compléter
-- Dépôt : https://github.com/SioracLeVrai/SPY_Project
+Référent : Maximilien Bernard
+Dépôt : https://github.com/SioracLeVrai/SPY_Project
+
+
 
 Chaque membre développe au moins une issue et relit celle d'un autre.
 
