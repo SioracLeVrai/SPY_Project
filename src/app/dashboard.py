@@ -6,6 +6,7 @@ Le style de la page est dans assets/style.css.
 
 import sys
 
+import pandas as pd
 import plotly.graph_objects as go
 from dash import Dash, Input, Output, dcc, html
 
@@ -13,6 +14,11 @@ from src.analytics.performance import (
     calculate_base_100,
     calculate_performance,
     calculate_relative_performance,
+)
+from src.analytics.risk import (
+    calculate_correlation,
+    calculate_max_drawdown,
+    calculate_volatility,
 )
 from src.config import BENCHMARK, INSTRUMENTS, NAMES
 from src.data.prices import download_prices, keep_last_months, load_prices
@@ -105,6 +111,36 @@ def build_table(prices):
     return html.Table([html.Thead(header), html.Tbody(rows)])
 
 
+def format_risk(value, unit=""):
+    """Indicateur avec une virgule, ou « n/d » s'il y a trop peu de séances pour le calculer."""
+    if pd.isna(value):
+        return "n/d"
+    return f"{value:.2f}{unit}".replace(".", ",").replace("-", "−")
+
+
+def build_risk_table(prices):
+    """Tableau du risque : volatilité, plus forte baisse et corrélation à l'indice."""
+    volatility = calculate_volatility(prices)
+    drawdown = calculate_max_drawdown(prices)
+    correlation = calculate_correlation(prices)
+    titles = ["Valeur", "Volatilité annualisée", "Plus forte baisse", "Corrélation à l'indice"]
+    rows = []
+    for ticker in SERIES:
+        link = "référence" if ticker == BENCHMARK else format_risk(correlation[ticker])
+        rows.append(
+            html.Tr(
+                [
+                    html.Th(NAMES[ticker]),
+                    html.Td(format_risk(volatility[ticker], " %")),
+                    html.Td(format_risk(drawdown[ticker], " %")),
+                    html.Td(link),
+                ]
+            )
+        )
+    header = html.Tr([html.Th(title) for title in titles])
+    return html.Table([html.Thead(header), html.Tbody(rows)], className="risk")
+
+
 def build_error(message):
     """Message affiché à la place du tableau et du graphique."""
     return html.P(f"Données indisponibles : {message}", className="error", role="alert")
@@ -127,6 +163,8 @@ def build_content(prices, source, months):
             responsive=True,
             config={"displayModeBar": False},
         ),
+        html.H2("Risque sur la période"),
+        build_risk_table(prices),
         html.Footer(
             [
                 html.Span(f"{period}, {len(prices)} séances"),

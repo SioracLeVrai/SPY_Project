@@ -57,10 +57,11 @@ montre donc ce que cette différence change face au même indice.
 - Performance sur la période, pour chaque série, en %.
 - Écart de performance de GS et de JPM face à l'indice, en points de pourcentage.
 - Graphique des trois courbes en base 100.
+- Risque : volatilité annualisée (252 séances), plus forte baisse (drawdown) et corrélation des
+  rendements quotidiens avec l'indice.
 - Au moins un contrôle interactif : choix de la période.
 - Message clair si les données manquent.
 
 ## Hors périmètre
 
-Bloomberg, déploiement en ligne, conteneurs, conseil en investissement. Volatilité, drawdown et
-corrélation seulement si le socle est terminé.
+Bloomberg, déploiement en ligne, conteneurs, conseil en investissement, ratio de Sharpe.
