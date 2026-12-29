@@ -172,6 +172,11 @@ main footer {
     padding-left: 12px;
   }
 
+  /* Titres longs : on les laisse passer à la ligne */
+  .risk thead th {
+    white-space: normal;
+  }
+
   .line-sample {
     width: 16px;
     margin-right: 8px;

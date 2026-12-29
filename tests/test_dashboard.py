@@ -1,7 +1,13 @@
 import pandas as pd
 import pytest
 
-from src.app.dashboard import build_content, build_figure, build_table, create_app
+from src.app.dashboard import (
+    build_content,
+    build_figure,
+    build_risk_table,
+    build_table,
+    create_app,
+)
 
 # Performances à la main : GS +21 %, JPM -10 %, S&P 500 +10 %
 PRICES = pd.DataFrame(
@@ -32,6 +38,20 @@ def test_table_shows_the_right_figures_for_each_series():
         "JPMorgan Chase": ["200,00 $", "180,00 $", "−10,00 %", "−20,00 points"],
         "S&P 500": ["1 000,00 points", "1 100,00 points", "+10,00 %", "référence"],
     }
+
+
+def test_risk_table_shows_each_series():
+    _, body = build_risk_table(PRICES).children
+    rows = {
+        row.children[0].children: [c.children for c in row.children[1:]] for row in body.children
+    }
+    assert rows["JPMorgan Chase"] == ["364,81 %", "−20,00 %", "−1,00"]
+    assert rows["S&P 500"][1:] == ["−12,00 %", "référence"]
+
+
+def test_risk_table_with_too_few_dates():
+    _, body = build_risk_table(PRICES.iloc[:1]).children
+    assert [c.children for c in body.children[0].children[1:]] == ["n/d", "0,00 %", "n/d"]
 
 
 @pytest.mark.parametrize(
