@@ -7,12 +7,11 @@
 | Alexandre Damianos | Alex-dmns | Structure et données |
 | Maximilien Bernard | SioracLeVrai | Calculs financiers |
 | Julie Yerolymos | julyyero | Dashboard |
-| Hadrien Bertin | Hadrien-B17 | Interactions et messages d'erreur ||
+| Hadrien Bertin | Hadrien-B17 | Interactions et messages d'erreur |
 
-Référent : Maximilien Bernard
-Dépôt : https://github.com/SioracLeVrai/SPY_Project
-
-
+- Référent : Maximilien Bernard
+- Dépôt : https://github.com/SioracLeVrai/SPY_Project
+- Tâches et répartition : [BACKLOG.md](BACKLOG.md)
 
 Chaque membre développe au moins une issue et relit celle d'un autre.
 
@@ -61,6 +60,16 @@ montre donc ce que cette différence change face au même indice.
   rendements quotidiens avec l'indice.
 - Au moins un contrôle interactif : choix de la période.
 - Message clair si les données manquent.
+
+## Lancement et tests
+
+```bash
+python -m src.app.dashboard   # dashboard, sur http://127.0.0.1:8050
+python -m src.main            # résultats dans le terminal
+pytest -q                     # tests, sans connexion internet
+```
+
+L'installation est expliquée dans le [README](../README.md).
 
 ## Hors périmètre
 

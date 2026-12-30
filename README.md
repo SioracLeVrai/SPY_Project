@@ -27,16 +27,47 @@ python -m src.app.dashboard --sample   # prix fictifs, sans internet
 
 Ouvrir ensuite http://127.0.0.1:8050 dans un navigateur. `Ctrl+C` arrête le programme.
 
+Sous Linux et macOS, `bash scripts/run.sh` fait la même chose et accepte aussi `--sample`.
+
+## Autres commandes
+
+```bash
+python -m src.main       # performances et écarts à l'indice dans le terminal
+pytest -q                # tests, sans connexion internet
+bash scripts/check.sh    # mêmes contrôles que la CI, avant chaque push
+```
+
+## Données
+
+Source : Yahoo Finance, avec la bibliothèque `yfinance`. Ce sont des clôtures quotidiennes,
+ajustées des dividendes et des splits, sur un an glissant.
+
+## Limites connues
+
+- `^GSPC` (le S&P 500) ne compte pas les dividendes, alors que les prix ajustés de GS et JPM en
+  tiennent compte. La comparaison avantage donc un peu les deux actions.
+- La période d'un an est glissante : les résultats changent d'un jour à l'autre.
+- Yahoo Finance peut être indisponible ou renvoyer des données incomplètes.
+
 ## Organisation du code
 
 | Dossier | Rôle |
 |---|---|
 | `src/data` | Récupérer et contrôler les prix |
-| `src/analytics` | Calculer rendements, base 100 et écarts à l'indice |
+| `src/analytics` | Calculer rendements, base 100, écarts à l'indice et risque |
 | `src/app` | Afficher le dashboard Dash |
 | `tests` | Tests pytest, sans connexion internet |
 | `scripts` | Commandes utiles à toute l'équipe |
 | `docs` | Cadrage et backlog |
+
+## Contributions
+
+| Membre | Partie principale | Pull Requests |
+|---|---|---|
+| Alexandre Damianos | Structure, données et risque | [#2](https://github.com/SioracLeVrai/SPY_Project/pull/2), [#3](https://github.com/SioracLeVrai/SPY_Project/pull/3), [#9](https://github.com/SioracLeVrai/SPY_Project/pull/9) |
+| Maximilien Bernard | Calculs financiers | [#4](https://github.com/SioracLeVrai/SPY_Project/pull/4) |
+| Julie Yerolymos | Dashboard | [#6](https://github.com/SioracLeVrai/SPY_Project/pull/6) |
+| Hadrien Bertin | Période et messages d'erreur | [#8](https://github.com/SioracLeVrai/SPY_Project/pull/8) |
 
 ## Méthode de travail
 
