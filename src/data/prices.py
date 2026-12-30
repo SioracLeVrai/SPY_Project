@@ -30,12 +30,12 @@ def download_prices(period=PERIOD, interval=INTERVAL):
     empty = [name for name in prices.columns if prices[name].isna().all()]
     if empty:
         raise ValueError(f"Yahoo Finance n'a renvoyé aucun prix pour : {', '.join(empty)}")
-    return prices.dropna()
+    return prices.dropna().sort_index()
 
 
 def load_prices(path=SAMPLE_PATH):
     """Lit des prix dans un fichier CSV local."""
-    return pd.read_csv(path, index_col="date", parse_dates=True).dropna()
+    return pd.read_csv(path, index_col="date", parse_dates=True).dropna().sort_index()
 
 
 def keep_last_months(prices, months):

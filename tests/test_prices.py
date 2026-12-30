@@ -59,3 +59,19 @@ def test_empty_yahoo_answer_becomes_a_clear_message(monkeypatch):
     monkeypatch.setattr(prices_module.yf, "download", lambda *args, **kwargs: pd.DataFrame())
     with pytest.raises(ValueError, match="indisponible"):
         download_prices()
+
+
+def test_downloaded_prices_are_sorted_by_date(monkeypatch):
+    dates = pd.to_datetime(["2026-01-07", "2026-01-05", "2026-01-06"])
+    columns = {"GS": [3.0, 1.0, 2.0], "JPM": [3.0, 1.0, 2.0], "^GSPC": [3.0, 1.0, 2.0]}
+    table = pd.concat({"Close": pd.DataFrame(columns, index=dates)}, axis=1)
+    monkeypatch.setattr(prices_module.yf, "download", lambda *args, **kwargs: table)
+    prices = download_prices()
+    assert prices.index.tolist() == sorted(dates)
+    assert prices["GS"].tolist() == [1.0, 2.0, 3.0]
+
+
+def test_loaded_prices_are_sorted_by_date(tmp_path):
+    path = tmp_path / "prices.csv"
+    path.write_text("date,GS\n2026-01-07,3\n2026-01-05,1\n2026-01-06,2\n")
+    assert load_prices(path)["GS"].tolist() == [1, 2, 3]
