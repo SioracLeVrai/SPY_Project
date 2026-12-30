@@ -32,9 +32,10 @@ Sous Linux et macOS, `bash scripts/run.sh` fait la même chose et accepte aussi 
 ## Autres commandes
 
 ```bash
-python -m src.main       # performances et écarts à l'indice dans le terminal
-pytest -q                # tests, sans connexion internet
-bash scripts/check.sh    # mêmes contrôles que la CI, avant chaque push
+python -m src.main                     # performances, écarts et risque dans le terminal
+python -m src.main --sample --months 6 # même affichage sur l'échantillon fictif (3, 6 ou 12 mois)
+pytest -q                              # tests, sans connexion internet
+bash scripts/check.sh                  # mêmes contrôles que la CI, avant chaque push
 ```
 
 ## Données
