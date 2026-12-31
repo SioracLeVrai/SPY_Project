@@ -66,9 +66,9 @@ ajustées des dividendes et des splits, sur un an glissant.
 | Membre | Partie principale | Pull Requests |
 |---|---|---|
 | Alexandre Damianos | Structure, données et risque | [#2](https://github.com/SioracLeVrai/SPY_Project/pull/2), [#3](https://github.com/SioracLeVrai/SPY_Project/pull/3), [#9](https://github.com/SioracLeVrai/SPY_Project/pull/9) |
-| Maximilien Bernard | Calculs financiers | [#4](https://github.com/SioracLeVrai/SPY_Project/pull/4) |
-| Julie Yerolymos | Dashboard | [#6](https://github.com/SioracLeVrai/SPY_Project/pull/6) |
-| Hadrien Bertin | Période et messages d'erreur | [#8](https://github.com/SioracLeVrai/SPY_Project/pull/8) |
+| Maximilien Bernard | Calculs financiers | [#4](https://github.com/SioracLeVrai/SPY_Project/pull/4), [#12](https://github.com/SioracLeVrai/SPY_Project/pull/12) |
+| Julie Yerolymos | Dashboard | [#6](https://github.com/SioracLeVrai/SPY_Project/pull/6), [#10](https://github.com/SioracLeVrai/SPY_Project/pull/10) |
+| Hadrien Bertin | Période et messages d'erreur | [#8](https://github.com/SioracLeVrai/SPY_Project/pull/8), [#11](https://github.com/SioracLeVrai/SPY_Project/pull/11) |
 
 ## Méthode de travail
 
