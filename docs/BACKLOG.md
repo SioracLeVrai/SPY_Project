@@ -33,7 +33,7 @@ Résultat vérifiable : `python -m src.main` et `python -m src.main --sample`.
 
 En tant qu'investisseur, je veux des chiffres comparables pour savoir qui a battu l'indice.
 
-- Branche : `feature/issue-2-performances`
+- Branches : `feature/ecart-indice` et `feature/issue-2-base-100-rendements`
 - Fichiers : `src/analytics/performance.py`, `tests/test_performance.py`
 - Développeurs : Maximilien (rendements et base 100) et Alexandre (performance et écart).
   Chacun a relu l'autre.
@@ -76,7 +76,7 @@ Résultat vérifiable : `python -m src.app.dashboard` ouvre la page en local.
 En tant qu'utilisateur, je veux changer la période et comprendre ce qui se passe si les données
 manquent.
 
-- Branche : `feature/issue-4-periode-erreurs`
+- Branche : `feature/issue-7-periode-erreurs`
 - Fichiers : `src/app/dashboard.py`, `tests/test_dashboard.py`
 - Développeur : Hadrien. Reviewer : Julie.
 
