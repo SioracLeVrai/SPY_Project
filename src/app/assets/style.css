@@ -66,11 +66,30 @@ main header p {
   text-align: right;
 }
 
-/* Choix de la période */
-.period {
+/* Barre de contrôles : choix de la période et de la métrique */
+.controls {
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 28px;
   margin: 18px 28px 0;
+}
+
+.period,
+.metric {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* Message informatif si une métrique demande plus de séances */
+.notice {
+  margin: 16px 28px 24px;
+  padding: 14px 16px;
+  border-left: 4px solid #0b3d2c;
+  background: #f2f6f4;
+  color: #1a1f1c;
 }
 
 /* Le contenu garde la mise en page en colonne, pour que le graphique remplisse l'écran */

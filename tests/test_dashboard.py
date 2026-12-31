@@ -27,6 +27,45 @@ def test_figure_shows_three_curves_starting_at_100():
     assert [curve.y[-1] for curve in figure.data] == pytest.approx([121.0, 90.0, 110.0])
 
 
+def test_figure_supports_daily_returns_metric():
+    figure = build_figure(PRICES, metric="daily_returns")
+    assert [curve.name for curve in figure.data] == ["Goldman Sachs", "JPMorgan Chase", "S&P 500"]
+    assert list(figure.data[0].y) == pytest.approx([10.0, 10.0])
+    assert list(figure.data[1].y) == pytest.approx([-20.0, 12.5])
+    assert list(figure.data[2].y) == pytest.approx([25.0, -12.0])
+
+
+def test_figure_supports_drawdown_metric():
+    figure = build_figure(PRICES, metric="drawdown")
+    assert list(figure.data[0].y) == pytest.approx([0.0, 0.0, 0.0])
+    assert list(figure.data[1].y) == pytest.approx([0.0, -20.0, -10.0])
+    assert list(figure.data[2].y) == pytest.approx([0.0, 0.0, -12.0])
+
+
+def test_figure_supports_rolling_beta_metric():
+    dates = pd.date_range("2026-01-05", periods=25, freq="B")
+    # Rendements alternés : SP500 +/-1 %, GS +/-2 % (bêta 2), JPM -/+1 % (bêta -1)
+    sp = [1000.0]
+    gs = [100.0]
+    jpm = [200.0]
+    for step in range(24):
+        sign = 1 if step % 2 == 0 else -1
+        sp.append(sp[-1] * (1 + 0.01 * sign))
+        gs.append(gs[-1] * (1 + 0.02 * sign))
+        jpm.append(jpm[-1] * (1 - 0.01 * sign))
+    prices = pd.DataFrame({"GS": gs, "JPM": jpm, "SP500": sp}, index=dates)
+
+    figure = build_figure(prices, metric="rolling_beta")
+    assert [curve.name for curve in figure.data] == ["Goldman Sachs", "JPMorgan Chase"]
+    assert list(figure.data[0].y) == pytest.approx([2.0] * 5)
+    assert list(figure.data[1].y) == pytest.approx([-1.0] * 5)
+
+
+def test_figure_rejects_unknown_metric():
+    with pytest.raises(ValueError, match="Métrique inconnue"):
+        build_figure(PRICES, metric="sharpe")
+
+
 def test_table_shows_the_right_figures_for_each_series():
     _, body = build_table(PRICES).children
     # Première cellule : le trait de couleur puis le nom. Autres cellules : du texte.
@@ -45,13 +84,18 @@ def test_risk_table_shows_each_series():
     rows = {
         row.children[0].children: [c.children for c in row.children[1:]] for row in body.children
     }
-    assert rows["JPMorgan Chase"] == ["364,81 %", "−20,00 %", "−1,00"]
-    assert rows["S&P 500"][1:] == ["−12,00 %", "référence"]
+    assert rows["Goldman Sachs"][3:] == ["0,00", "415,32 %"]
+    assert rows["JPMorgan Chase"] == ["364,81 %", "−20,00 %", "−1,00", "−0,88", "780,14 %"]
+    assert rows["S&P 500"][1:] == ["−12,00 %", "référence", "1,00", "référence"]
 
 
 def test_risk_table_with_too_few_dates():
     _, body = build_risk_table(PRICES.iloc[:1]).children
-    assert [c.children for c in body.children[0].children[1:]] == ["n/d", "0,00 %", "n/d"]
+    rows = {
+        row.children[0].children: [c.children for c in row.children[1:]] for row in body.children
+    }
+    assert rows["Goldman Sachs"] == ["n/d", "0,00 %", "n/d", "n/d", "n/d"]
+    assert rows["S&P 500"] == ["n/d", "0,00 %", "référence", "1,00", "référence"]
 
 
 @pytest.mark.parametrize(
@@ -60,6 +104,7 @@ def test_risk_table_with_too_few_dates():
         "Du 05/01/2026 au 07/01/2026, 3 séances",
         "Fréquence quotidienne",
         "Source : source de test",
+        "Bêta glissant (20 j)",
     ],
 )
 def test_page_shows_data_information(text):
@@ -78,6 +123,18 @@ def test_period_changes_the_figures():
     assert "+50,00 %" in str(short)
     # Le graphique garde seulement les 2 dates de la période
     assert list(short[2].figure.data[0].y) == pytest.approx([100.0, 150.0])
+
+
+def test_rolling_beta_shows_clear_notice_when_history_is_too_short():
+    content = build_content(PRICES, "source de test", 12, metric="rolling_beta")
+    assert "Au moins 21 séances sont nécessaires" in str(content)
+    assert "Graph(" not in str(content)
+
+
+def test_daily_returns_shows_clear_notice_with_single_session():
+    content = build_content(PRICES.iloc[:1], "source de test", 12, metric="daily_returns")
+    assert "Au moins 2 séances sont nécessaires" in str(content)
+    assert "Graph(" not in str(content)
 
 
 def test_empty_prices_show_a_message():

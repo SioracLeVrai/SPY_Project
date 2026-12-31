@@ -55,11 +55,14 @@ montre donc ce que cette différence change face au même indice.
 
 - Performance sur la période, pour chaque série, en %.
 - Écart de performance de GS et de JPM face à l'indice, en points de pourcentage.
-- Graphique des trois courbes en base 100.
-- Risque : volatilité annualisée (252 séances), plus forte baisse (drawdown) et corrélation des
-  rendements quotidiens avec l'indice.
-- Au moins un contrôle interactif : choix de la période.
-- Message clair si les données manquent.
+- Graphique comparatif interactif : base 100, rendements quotidiens (%), drawdown (%) et bêta
+  glissant sur 20 séances.
+- Risque et sensibilité au marché : volatilité annualisée (252 séances), plus forte baisse
+  (drawdown), corrélation des rendements quotidiens avec l'indice, bêta face au S&P 500
+  (`Cov(r_i, r_SP500) / Var(r_SP500)`) et écart de suivi annualisé (tracking error).
+- Contrôles interactifs : choix de la période (3 mois, 6 mois, 1 an) et choix de la métrique
+  affichée sur le graphique.
+- Message clair si les données manquent ou si l'historique est trop court pour une métrique.
 
 ## Lancement et tests
 

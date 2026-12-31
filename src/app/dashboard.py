@@ -12,13 +12,15 @@ from dash import Dash, Input, Output, dcc, html
 
 from src.analytics.performance import (
     calculate_base_100,
+    calculate_daily_returns,
     calculate_performance,
     calculate_relative_performance,
 )
 from src.analytics.risk import (
-    calculate_correlation,
-    calculate_max_drawdown,
-    calculate_volatility,
+    ROLLING_BETA_WINDOW,
+    build_risk_summary,
+    calculate_drawdown_series,
+    calculate_rolling_beta,
 )
 from src.config import BENCHMARK, INSTRUMENTS, NAMES
 from src.data.prices import download_prices, keep_last_months, load_prices
@@ -35,6 +37,38 @@ UNITS = {"GS": "$", "JPM": "$", "SP500": "points"}
 # Nombre de mois -> texte affiché
 PERIODS = {3: "3 mois", 6: "6 mois", 12: "1 an"}
 
+# Métriques disponibles pour le graphique comparatif
+METRICS = {
+    "base_100": {
+        "label": "Base 100",
+        "heading": "Évolution comparée, base 100 à la première date",
+        "y_title": "Valeur (base 100)",
+        "reference_line": 100,
+        "hover": "%{y:.2f}",
+    },
+    "daily_returns": {
+        "label": "Rendements quotidiens",
+        "heading": "Rendements quotidiens des trois séries, en %",
+        "y_title": "Rendement quotidien (%)",
+        "reference_line": 0,
+        "hover": "%{y:+.2f} %",
+    },
+    "drawdown": {
+        "label": "Drawdown",
+        "heading": "Baisse depuis le plus haut précédent (drawdown), en %",
+        "y_title": "Drawdown (%)",
+        "reference_line": 0,
+        "hover": "%{y:.2f} %",
+    },
+    "rolling_beta": {
+        "label": f"Bêta glissant ({ROLLING_BETA_WINDOW} j)",
+        "heading": f"Sensibilité au S&P 500 : bêta glissant sur {ROLLING_BETA_WINDOW} séances",
+        "y_title": "Bêta face au S&P 500",
+        "reference_line": 1,
+        "hover": "%{y:.2f}",
+    },
+}
+
 
 def format_number(value):
     """Nombre avec son signe et une virgule décimale, par exemple +4,00."""
@@ -46,23 +80,40 @@ def format_price(value):
     return f"{value:,.2f}".replace(",", " ").replace(".", ",")
 
 
-def build_figure(prices):
-    """Graphique des trois séries en base 100."""
-    base_100 = calculate_base_100(prices)
+def _compute_chart_data(prices, metric):
+    """Sélectionne la série calculée correspondant à la métrique du graphique."""
+    if metric == "base_100":
+        return calculate_base_100(prices), SERIES
+    if metric == "daily_returns":
+        return calculate_daily_returns(prices), SERIES
+    if metric == "drawdown":
+        return calculate_drawdown_series(prices), SERIES
+    if metric == "rolling_beta":
+        return calculate_rolling_beta(prices), INSTRUMENTS
+    raise ValueError(f"Métrique inconnue : {metric}")
+
+
+def build_figure(prices, metric="base_100"):
+    """Graphique comparatif selon la métrique choisie (base 100 par défaut)."""
+    if metric not in METRICS:
+        raise ValueError(f"Métrique inconnue : {metric}")
+    spec = METRICS[metric]
+    data, tickers = _compute_chart_data(prices, metric)
+
     figure = go.Figure()
-    for ticker in SERIES:
+    for ticker in tickers:
         figure.add_trace(
             go.Scatter(
-                x=base_100.index,
-                y=base_100[ticker],
+                x=data.index,
+                y=data[ticker],
                 name=NAMES[ticker],
                 mode="lines",
                 line={"color": COLORS[ticker], "dash": DASHES[ticker], "width": 2},
-                hovertemplate="%{y:.2f}",
+                hovertemplate=spec["hover"],
             )
         )
-    # Repère du point de départ commun aux trois courbes
-    figure.add_hline(y=100, line_color="#8d9691", line_width=1, layer="below")
+    # Repère horizontal de lecture (100 en base 100, 0 % en rendement/drawdown, 1 en bêta)
+    figure.add_hline(y=spec["reference_line"], line_color="#8d9691", line_width=1, layer="below")
     figure.update_layout(
         template="plotly_white",
         hovermode="x unified",
@@ -72,7 +123,7 @@ def build_figure(prices):
         margin={"l": 4, "r": 60, "t": 40, "b": 28},
     )
     figure.update_xaxes(showgrid=False, tickformat="%d/%m/%y", hoverformat="%d/%m/%Y", nticks=8)
-    figure.update_yaxes(side="right", gridcolor="#e6e9e7", title="Valeur (base 100)", nticks=8)
+    figure.update_yaxes(side="right", gridcolor="#e6e9e7", title=spec["y_title"], nticks=8)
     return figure
 
 
@@ -119,21 +170,35 @@ def format_risk(value, unit=""):
 
 
 def build_risk_table(prices):
-    """Tableau du risque : volatilité, plus forte baisse et corrélation à l'indice."""
-    volatility = calculate_volatility(prices)
-    drawdown = calculate_max_drawdown(prices)
-    correlation = calculate_correlation(prices)
-    titles = ["Valeur", "Volatilité annualisée", "Plus forte baisse", "Corrélation à l'indice"]
+    """Tableau du risque : volatilité, drawdown, corrélation, bêta et écart de suivi."""
+    summary = build_risk_summary(prices)
+    titles = [
+        "Valeur",
+        "Volatilité annualisée",
+        "Plus forte baisse",
+        "Corrélation à l'indice",
+        "Bêta",
+        "Écart de suivi",
+    ]
     rows = []
     for ticker in SERIES:
-        link = "référence" if ticker == BENCHMARK else format_risk(correlation[ticker])
+        is_benchmark = ticker == BENCHMARK
+        corr_cell = "référence" if is_benchmark else format_risk(summary.loc[ticker, "correlation"])
+        beta_cell = "1,00" if is_benchmark else format_risk(summary.loc[ticker, "beta"])
+        te_cell = (
+            "référence"
+            if is_benchmark
+            else format_risk(summary.loc[ticker, "tracking_error"], " %")
+        )
         rows.append(
             html.Tr(
                 [
                     html.Th(NAMES[ticker]),
-                    html.Td(format_risk(volatility[ticker], " %")),
-                    html.Td(format_risk(drawdown[ticker], " %")),
-                    html.Td(link),
+                    html.Td(format_risk(summary.loc[ticker, "volatility"], " %")),
+                    html.Td(format_risk(summary.loc[ticker, "max_drawdown"], " %")),
+                    html.Td(corr_cell),
+                    html.Td(beta_cell),
+                    html.Td(te_cell),
                 ]
             )
         )
@@ -146,24 +211,43 @@ def build_error(message):
     return html.P(f"Données indisponibles : {message}", className="error", role="alert")
 
 
-def build_content(prices, source, months):
-    """Tableau, graphique et informations pour la période choisie."""
+def build_chart_widget(prices, metric="base_100"):
+    """Graphique ou message explicite si le nombre de séances est insuffisant."""
+    if metric == "daily_returns" and len(prices) < 2:
+        return html.P(
+            "Au moins 2 séances sont nécessaires pour tracer les rendements quotidiens.",
+            className="notice",
+        )
+    if metric == "rolling_beta" and len(prices) <= ROLLING_BETA_WINDOW:
+        return html.P(
+            f"Au moins {ROLLING_BETA_WINDOW + 1} séances sont nécessaires pour tracer le "
+            f"bêta glissant sur {ROLLING_BETA_WINDOW} séances.",
+            className="notice",
+        )
+    return dcc.Graph(
+        figure=build_figure(prices, metric),
+        className="chart",
+        responsive=True,
+        config={"displayModeBar": False},
+    )
+
+
+def build_content(prices, source, months, metric="base_100"):
+    """Tableau, graphique et informations pour la période et la métrique choisies."""
     prices = keep_last_months(prices, months)
     try:
         table = build_table(prices)
     except ValueError as error:
         return build_error(error)
+    if metric not in METRICS:
+        return build_error(f"Métrique inconnue : {metric}")
+
     period = f"Du {prices.index[0]:%d/%m/%Y} au {prices.index[-1]:%d/%m/%Y}"
     return [
         table,
-        html.H2("Évolution comparée, base 100 à la première date"),
-        dcc.Graph(
-            figure=build_figure(prices),
-            className="chart",
-            responsive=True,
-            config={"displayModeBar": False},
-        ),
-        html.H2("Risque sur la période"),
+        html.H2(METRICS[metric]["heading"]),
+        build_chart_widget(prices, metric),
+        html.H2("Risque et sensibilité au marché sur la période"),
         build_risk_table(prices),
         html.Footer(
             [
@@ -176,7 +260,7 @@ def build_content(prices, source, months):
 
 
 def build_layout(content):
-    """Page complète : titre, choix de la période et contenu."""
+    """Page complète : titre, choix de la période, choix de la métrique et contenu."""
     return html.Main(
         [
             html.Header(
@@ -185,12 +269,28 @@ def build_layout(content):
                     html.P("Goldman Sachs et JPMorgan Chase face au S&P 500"),
                 ]
             ),
-            dcc.RadioItems(
-                id="period",
-                options=[{"label": text, "value": months} for months, text in PERIODS.items()],
-                value=12,
-                inline=True,
-                className="period",
+            html.Div(
+                [
+                    dcc.RadioItems(
+                        id="period",
+                        options=[
+                            {"label": text, "value": months} for months, text in PERIODS.items()
+                        ],
+                        value=12,
+                        inline=True,
+                        className="period",
+                    ),
+                    dcc.RadioItems(
+                        id="metric",
+                        options=[
+                            {"label": spec["label"], "value": key} for key, spec in METRICS.items()
+                        ],
+                        value="base_100",
+                        inline=True,
+                        className="metric",
+                    ),
+                ],
+                className="controls",
             ),
             html.Div(content, id="content"),
         ]
@@ -201,13 +301,17 @@ def create_app(prices, source, error=None):
     """Crée l'application Dash. Si error est donné, la page affiche ce message."""
     app = Dash(__name__, title="MarketPulse")
 
-    def show_period(months):
+    def show_view(months, metric):
         if error:
             return build_error(error)
-        return build_content(prices, source, months)
+        return build_content(prices, source, months, metric)
 
-    app.layout = build_layout(show_period(12))
-    app.callback(Output("content", "children"), Input("period", "value"))(show_period)
+    app.layout = build_layout(show_view(12, "base_100"))
+    app.callback(
+        Output("content", "children"),
+        Input("period", "value"),
+        Input("metric", "value"),
+    )(show_view)
     return app
 
 
